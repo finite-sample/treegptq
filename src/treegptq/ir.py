@@ -19,12 +19,12 @@ import numpy as np
 
 @dataclass
 class Tree:
-    feature: np.ndarray        # (n_nodes,) int32, -1 at leaves
-    threshold: np.ndarray      # (n_nodes,) float64
-    left: np.ndarray           # (n_nodes,) int32, -1 at leaves
-    right: np.ndarray          # (n_nodes,) int32, -1 at leaves
-    default_left: np.ndarray   # (n_nodes,) bool
-    value: np.ndarray          # (n_nodes, n_out) float64; meaningful at leaves
+    feature: np.ndarray  # (n_nodes,) int32, -1 at leaves
+    threshold: np.ndarray  # (n_nodes,) float64
+    left: np.ndarray  # (n_nodes,) int32, -1 at leaves
+    right: np.ndarray  # (n_nodes,) int32, -1 at leaves
+    default_left: np.ndarray  # (n_nodes,) bool
+    value: np.ndarray  # (n_nodes, n_out) float64; meaningful at leaves
 
     @property
     def is_leaf(self) -> np.ndarray:
@@ -43,10 +43,10 @@ class Tree:
 class EnsembleIR:
     trees: list[Tree]
     base_margin: float
-    objective: str                       # "reg" | "binary_logistic"
-    decision: str                        # "lt" | "le"
+    objective: str  # "reg" | "binary_logistic"
+    decision: str  # "lt" | "le"
     n_out: int = 1
-    tree_weights: np.ndarray | None = None   # (n_trees,), defaults to 1.0
+    tree_weights: np.ndarray | None = None  # (n_trees,), defaults to 1.0
     meta: dict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -66,9 +66,9 @@ class EnsembleIR:
             thr = tree.threshold[cur]
             x = X[active, f].astype(np.float32)  # both frameworks route on float32 features
             nan = np.isnan(x)
-            if self.decision == "lt":            # xgboost: float32 vs float32
+            if self.decision == "lt":  # xgboost: float32 vs float32
                 go_left = x < thr.astype(np.float32)
-            else:                                # sklearn: float32 vs float64
+            else:  # sklearn: float32 vs float64
                 go_left = x <= thr
             go_left = np.where(nan, tree.default_left[cur], go_left)
             idx[active] = np.where(go_left, tree.left[cur], tree.right[cur])
@@ -110,15 +110,23 @@ class EnsembleIR:
         return [t.value[t.leaf_ids()].copy() for t in self.trees]
 
     def set_leaf_values(self, values: list[np.ndarray]) -> EnsembleIR:
-        for tree, v in zip(self.trees, values):
+        for tree, v in zip(self.trees, values, strict=True):
             tree.value[tree.leaf_ids()] = np.asarray(v).reshape(tree.n_leaves, self.n_out)
         return self
 
     def copy(self) -> EnsembleIR:
         return EnsembleIR(
-            trees=[Tree(t.feature.copy(), t.threshold.copy(), t.left.copy(),
-                        t.right.copy(), t.default_left.copy(), t.value.copy())
-                   for t in self.trees],
+            trees=[
+                Tree(
+                    t.feature.copy(),
+                    t.threshold.copy(),
+                    t.left.copy(),
+                    t.right.copy(),
+                    t.default_left.copy(),
+                    t.value.copy(),
+                )
+                for t in self.trees
+            ],
             base_margin=self.base_margin,
             objective=self.objective,
             decision=self.decision,
