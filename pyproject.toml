@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Post-training quantization for fitted tree ensembles (XGBoost, scikit-learn). GPTQ-style error compensation, sensitivity-weighted codebooks, per-tree bit allocation."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.10"
+requires-python = ">=3.14"
 authors = [{ name = "Gaurav Sood" }]
 keywords = ["quantization", "compression", "xgboost", "gradient-boosting", "random-forest", "gptq"]
 classifiers = [
@@ -34,13 +34,13 @@ packages = ["src/treegptq"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "NPY"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.14"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
